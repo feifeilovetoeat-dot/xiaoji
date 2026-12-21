@@ -1,0 +1,22 @@
+{
+  "sites": [
+    {
+      "key": "s360",
+      "name": "360资源",
+      "type": 1,
+      "api": "https://360zy.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    },
+    {
+      "key": "muji",
+      "name": "母鸡资源",
+      "type": 1,
+      "api": "https://mujiziyuan00.com/api.php/provide/vod",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1
+    }
+  ]
+}

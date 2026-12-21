@@ -1,0 +1,10 @@
+plugins { id 'com.android.application' }
+apply from: rootProject.file('shared/android/app.gradle')
+android {
+    defaultConfig {
+        applicationId "cn.xiaoji.cinema.tv"
+        minSdk 24
+        versionCode 1
+        versionName '1.0.0'
+    }
+}
