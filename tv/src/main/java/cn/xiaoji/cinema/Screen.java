@@ -105,16 +105,51 @@ abstract class Screen extends Activity {
         sel.addState(new int[]{android.R.attr.state_focused},focus);
         sel.addState(new int[0],rounded(DIM,9));input.setBackground(sel);pad(input,16,0);
     }
-    void keyboard(EditText input){
-        input.setOnClickListener(v->getSystemService(android.view.inputmethod.InputMethodManager.class)
-                .showSoftInput(input,android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT));
+    private TvPinyin dictionary;
+    TvPinyin dictionary(){
+        if(dictionary==null){
+            try {
+                dictionary=new TvPinyin(new java.io.InputStreamReader(
+                        getAssets().open("tv-pinyin.txt"),java.nio.charset.StandardCharsets.UTF_8));
+            }catch(java.io.IOException e){throw new IllegalStateException("Cannot read keyboard data",e);}
+        }
+        for(Movie m:saved("recent"))dictionary.title(m.title);
+        for(Movie m:saved("fav"))dictionary.title(m.title);
+        for(Movie m:picks)dictionary.title(m.title);
+        dictionary.defaults();
+        return dictionary;
+    }
+    void keyboard(EditText input,boolean uri,Runnable submit){
+        input.setShowSoftInputOnFocus(false);
+        input.setOnClickListener(v->{
+            input.setShowSoftInputOnFocus(false);
+            new TvKeyboard(this,input,uri,submit).show();
+        });
+        input.setOnFocusChangeListener((v,focused)->{
+            if(!focused)input.setShowSoftInputOnFocus(false);
+        });
     }
     @Override public void onWindowFocusChanged(boolean yes){
         super.onWindowFocusChanged(yes);
         if(yes)getWindow().getDecorView().setSystemUiVisibility(5894);
     }
     @Override public boolean dispatchKeyEvent(KeyEvent key){
-        if(key.getKeyCode()==KeyEvent.KEYCODE_ENTER || key.getKeyCode()==KeyEvent.KEYCODE_NUMPAD_ENTER){
+        int k=key.getKeyCode();
+        if((k==KeyEvent.KEYCODE_DPAD_UP||k==KeyEvent.KEYCODE_DPAD_DOWN)&&getCurrentFocus() instanceof EditText){
+            View current=getCurrentFocus();
+            int direction=k==KeyEvent.KEYCODE_DPAD_UP?View.FOCUS_UP:View.FOCUS_DOWN;
+            View target=current.focusSearch(direction);
+            if(target!=null&&key.getAction()==KeyEvent.ACTION_DOWN){target.requestFocus();return true;}
+        }
+        if(k==KeyEvent.KEYCODE_DPAD_CENTER||k==KeyEvent.KEYCODE_ENTER||
+                k==KeyEvent.KEYCODE_NUMPAD_ENTER||k==KeyEvent.KEYCODE_BUTTON_A){
+            View focus=getCurrentFocus();
+            if(focus instanceof EditText&&(k==KeyEvent.KEYCODE_DPAD_CENTER||k==KeyEvent.KEYCODE_BUTTON_A||!((EditText)focus).getShowSoftInputOnFocus())){
+                if(key.getAction()==KeyEvent.ACTION_UP&&!key.isCanceled())focus.performClick();
+                return true;
+            }
+        }
+        if(k==KeyEvent.KEYCODE_ENTER || k==KeyEvent.KEYCODE_NUMPAD_ENTER){
             View v=getCurrentFocus();
             if(v!=null && !(v instanceof EditText) && v.isClickable()){
                 if(key.getAction()==KeyEvent.ACTION_UP)v.performClick();return true;

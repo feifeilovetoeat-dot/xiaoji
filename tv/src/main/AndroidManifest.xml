@@ -6,9 +6,9 @@
     <application android:icon="@mipmap/ic_launcher" android:banner="@drawable/tv_banner"
         android:label="小集影视 TV" android:theme="@style/Xiaoji" android:allowBackup="false"
         android:usesCleartextTraffic="false" android:supportsRtl="false">
-        <activity android:name=".Manage" android:windowSoftInputMode="adjustResize" android:screenOrientation="landscape" android:exported="false"/>
+        <activity android:name=".Manage" android:windowSoftInputMode="stateAlwaysHidden|adjustResize" android:screenOrientation="landscape" android:exported="false"/>
         <activity android:name=".Watch" android:screenOrientation="landscape" android:exported="false"/>
-        <activity android:name=".Main" android:banner="@drawable/tv_banner" android:windowSoftInputMode="adjustResize" android:screenOrientation="landscape" android:exported="true">
+        <activity android:name=".Main" android:banner="@drawable/tv_banner" android:windowSoftInputMode="stateAlwaysHidden|adjustResize" android:screenOrientation="landscape" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.DEFAULT"/>

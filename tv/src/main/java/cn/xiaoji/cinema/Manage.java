@@ -20,18 +20,18 @@ public class Manage extends Screen {
         ScrollView list=new ScrollView(this);list.setFocusable(false);body=col();add(list,body,W,H);add(root,list,W,W);
         render();
     }
-    EditText field(String hint){
+    EditText field(String hint,boolean uri){
         EditText v=new EditText(this);v.setTextSize(15);v.setSingleLine();
         v.setHint(hint);v.setTextColor(W);v.setHintTextColor(MUTE);v.setBackground(rounded(DIM,10));
         v.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        focusField(v);keyboard(v);add(body,v,W,48);gap(body,10);return v;
+        focusField(v);keyboard(v,uri,null);add(body,v,W,48);gap(body,10);return v;
     }
     void render(){
         token++;body.removeAllViews();pad(body,130,31);
         LinearLayout header=row();add(header,icon(5,W,23,"返回",this::back),36,45);
         flex(header,text("管理片源",23,W,true),52);add(body,header,W,H);
         gap(body,10);
-        name=field("片源名称（可选）");url=field("https://…/api.php/provide/vod");
+        name=field("片源名称（可选）  ·  按确认键输入",false);url=field("https://…/api.php/provide/vod",true);
         url.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_VARIATION_URI|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
         if(android.os.Build.VERSION.SDK_INT>=26)url.setAutofillHints((String[])null);
         LinearLayout actions=row();

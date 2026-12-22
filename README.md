@@ -6,12 +6,12 @@ Mac、手机和电视分别发布。请登录有仓库访问权限的 GitHub 账
 
 | 平台 | 下载 | 操作说明 |
 | --- | --- | --- |
-| Android 电视 / 盒子，7.0 起 | [Xiaoji-TV-1.0.0.apk](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/tv-v1.0.0-r2) | [遥控器、野草助手安装](tv/) |
+| Android 电视 / 盒子，7.0 起 | [Xiaoji-TV-1.0.2.apk](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/tv-v1.0.2) | [遥控器、野草助手安装](tv/) |
 | Android 手机，8.0 起 | [Xiaoji-Mobile-0.3.3.apk](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/mobile-v0.3.3) | [触控操作、添加片源](mobile/) |
 | macOS 13 起，Apple 芯片 / Intel | [Xiaoji-Mac-1.1.0.zip](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/mac-v1.1.0) | [安装、添加片源和导入 JSON](macos/) |
 | 网页 | 尚未发布 | [预留目录](web/) |
 
-电视版可以独立联网使用。按方向键移动焦点，按确认播放或暂停，播放时按下打开选集和换源菜单。各端的收藏、片源设置和播放进度分别保存在各自设备上。
+电视版可以独立联网使用。在搜索框按确认键打开内置拼音键盘。按方向键移动焦点，按确认播放或暂停，播放时按下打开选集和换源菜单。各端的收藏、片源设置和播放进度分别保存在各自设备上。
 
 正式版不包含视频文件。搜索、获取海报和播放会访问第三方服务，相关服务会收到相应请求和搜索词。请使用可信且有权访问的片源，内容和可用性取决于服务提供方。
 

@@ -337,10 +337,12 @@ public class Main extends Screen {
         if(focus)cards.get(0).requestFocus();
     }
     void searchPage(){
-        LinearLayout line=row();input=new EditText(this);input.setSingleLine();input.setHint("输入片名");
+        LinearLayout line=row();input=new EditText(this);input.setSingleLine();input.setHint("按确认键输入片名  ·  支持拼音选字");
         input.setHintTextColor(MUTE);input.setTextColor(W);input.setText(keyword);input.setSelection(keyword.length());
-        focusField(input);keyboard(input);input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        input.setOnEditorActionListener((v,i,e)->{submit();return true;});
+        focusField(input);keyboard(input,false,this::submit);input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+        input.setOnEditorActionListener((v,i,e)->{
+            if(e==null||e.getAction()==KeyEvent.ACTION_UP)submit();return true;
+        });
         flex(line,input,46);gap(line,14);add(line,button("搜索",DIM,W,this::submit),95,46);
         for(String word:new String[]{"流浪地球2","西游记","山海情"}){
             gap(line,10);add(line,button(word,DIM,W,()->{input.setText(word);submit();}),H,46);
@@ -356,7 +358,7 @@ public class Main extends Screen {
     void hideKeyboard(){getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);}
     void submit(){
         keyword=input.getText().toString().trim();
-        if(keyword.isEmpty()){toast("请输入片名");return;}
+        if(keyword.isEmpty()){input.requestFocus();input.performClick();return;}
         hideKeyboard();page=1;offset=0;searchResults(true);
     }
     void searchResults(boolean focus){
