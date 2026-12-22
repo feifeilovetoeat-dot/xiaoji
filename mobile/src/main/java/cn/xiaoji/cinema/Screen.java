@@ -26,7 +26,7 @@ abstract class Screen extends Activity {
         "M10.5 2.5a8 8 0 1 0 0.01 0M16.5 16.5L22 22",
         "M15 4L7 12L15 20","M9 5L16 12L9 19","M5 3L21 12L5 21Z",
         "M3 9V4H9M15 4H21V9M21 15V20H15M9 20H3V15",
-        "M4 12H20M12 4V20","M3 12L9 18L21 5"
+        "M4 12H20M12 4V20","M3 12L9 18L21 5","M3 7V4H21V19H14M3 10A9 9 0 0 1 12 19M3 14A5 5 0 0 1 8 19M3 18L4 19"
     };
     FrameLayout root;
     int top=0,bottom=0;

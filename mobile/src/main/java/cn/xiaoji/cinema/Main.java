@@ -18,6 +18,7 @@ public class Main extends Screen {
     FrameLayout hero;
     TextView heroFav;
     EditText input;
+    final Map<String,Map<Integer,Movie>> matches=new HashMap<>();
     String keyword="";
     final int[] selected={1,2,4,6,8};
 
@@ -213,7 +214,16 @@ public class Main extends Screen {
         LinearLayout item=col();ImageView pic=new ImageView(this);pic.setBackground(rounded(DIM,7));pic.setClipToOutline(true);
         picture(pic,m.pic);add(item,pic,W,(int)(w*1.46));
         add(item,single(m.title,14,0xffefefef,true),W,29);
-        click(item,()->watch(m,false));return item;
+        Map<Integer,Movie> options=matches.get(m.key());
+        if(input!=null && options!=null){
+            add(item,single((m.year.isEmpty()?"":m.year+"  ·  ")+options.size()+" 个片源",12,MUTE,false),W,19);
+            click(item,()->{
+                org.json.JSONArray refs=new org.json.JSONArray();
+                for(Movie result:options.values())refs.put(result.stub());
+                startActivity(new Intent(this,Watch.class).putExtra("movie",m.stub().toString()).putExtra("refs",refs.toString()));
+            });
+        }else click(item,()->watch(m,false));
+        return item;
     }
     void message(LinearLayout p,String s){TextView t=text(s,15,MUTE,false);pad(t,20,34);t.setGravity(Gravity.CENTER);add(p,t,W,H);}
     void grid(LinearLayout p,List<Movie> rows,String empty){
@@ -266,20 +276,25 @@ public class Main extends Screen {
         for(String s:new String[]{"流浪地球2","西游记","长安三万里","山海情","飞驰人生2"}){
             TextView t=button(s,0,W,()->{input.setText(s);submit();});t.setGravity(Gravity.CENTER_VERTICAL);add(listing,t,W,46);
         }
-        input.requestFocus();input.postDelayed(()->{if(input!=null) getSystemService(InputMethodManager.class).showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);},180);
+        input.requestFocus();input.postDelayed(()->{if(input!=null&&keyword.isEmpty()) getSystemService(InputMethodManager.class).showSoftInput(input,InputMethodManager.SHOW_IMPLICIT);},180);
     }
     void submit(){
         keyword=input.getText().toString().trim();if(keyword.isEmpty()){toast("请输入片名");return;}
         getSystemService(InputMethodManager.class).hideSoftInputFromWindow(input.getWindowToken(),0);
         int token=++generation;
         listing.removeAllViews();message(listing,"正在搜索片源…");
+        matches.clear();
         int[] pending={Sources.all.size(),0};Map<String,Movie> found=new LinkedHashMap<>();int first=Sources.first();
         for(int src:Sources.order()){
             request(src,search(keyword),rows->{
                 if(generation!=token)return;
                 if(rows!=null){
                     pending[1]++;
-                    for(Movie m:rows)if(m.source==first||!found.containsKey(m.key()))found.put(m.key(),m);
+                    for(Movie m:rows){
+                        if(m.episodes.isEmpty())continue;
+                        matches.computeIfAbsent(m.key(),k->new LinkedHashMap<>()).put(m.source,m);
+                        if(m.source==first||!found.containsKey(m.key()))found.put(m.key(),m);
+                    }
                 }
                 if(--pending[0]>0&&found.isEmpty())return;
                 listing.removeAllViews();
@@ -299,6 +314,9 @@ public class Main extends Screen {
         flex(choices,single("优先  ·  "+Sources.all.get(Sources.first()).name,15,W,true),46);
         add(choices,button("管理片源",RED,W,()->startActivity(new Intent(this,Manage.class))),H,42);
         add(body,choices,W,H);
+        LinearLayout downloads=row();pad(downloads,16,6);
+        add(downloads,button("离线缓存    ›",DIM,W,()->startActivity(new Intent(this,Downloads.class))),W,46);
+        add(body,downloads,W,H);
         LinearLayout bar=row();pad(bar,16,0);flex(bar,text("观看记录",20,W,true),52);
         List<Movie> items=saved("recent");
         if(!items.isEmpty())add(bar,button("清空",0,MUTE,()->new AlertDialog.Builder(this).setMessage("清空本机观看记录和播放进度？")
@@ -308,6 +326,6 @@ public class Main extends Screen {
                 e.apply();render();}).show()),H,42);
         add(body,bar,W,H);
         grid(body,items,"看过的影片会显示在这里");
-        message(body,"XIAOJI TV   ·   0.2.0");
+        message(body,"XIAOJI TV   ·   0.3.0");
     }
 }
