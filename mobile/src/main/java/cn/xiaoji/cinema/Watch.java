@@ -275,7 +275,12 @@ public class Watch extends Screen {
         for(View v:new View[]{backButton,expand,castButton})if(v!=null)v.setVisibility(pip?View.GONE:View.VISIBLE);
         scroll.setVisibility(pip||full?View.GONE:View.VISIBLE);
         frame.getLayoutParams().height=pip||full?W:dp(config.smallestScreenWidthDp*9/16);frame.requestLayout();
-        if(pip)root.setPadding(0,0,0,0);else root.requestApplyInsets();
+        refreshPlayerInsets();
+    }
+    void refreshPlayerInsets(){
+        // Rotation reuses this activity. Drop portrait padding before the next layout.
+        if(!insets())root.setPadding(0,0,0,0);
+        root.requestApplyInsets();
     }
     @Override boolean insets(){return !inPip&&!full;}
     void persist(){
@@ -287,6 +292,7 @@ public class Watch extends Screen {
     }
     void fullscreen(){
         full=!full;
+        refreshPlayerInsets();
         scroll.setVisibility(full?View.GONE:View.VISIBLE);
         frame.getLayoutParams().height=full?W:dp(getResources().getConfiguration().smallestScreenWidthDp*9/16);frame.requestLayout();
         setRequestedOrientation(full?ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE:ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);

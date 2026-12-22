@@ -45,6 +45,7 @@ abstract class Screen extends Activity {
         root.setOnApplyWindowInsetsListener((v,i)->{
             top=i.getSystemWindowInsetTop();bottom=i.getSystemWindowInsetBottom();
             if(insets())root.setPadding(i.getSystemWindowInsetLeft(),top,i.getSystemWindowInsetRight(),bottom);
+            else root.setPadding(0,0,0,0);
             return i;
         });
         setContentView(root);
