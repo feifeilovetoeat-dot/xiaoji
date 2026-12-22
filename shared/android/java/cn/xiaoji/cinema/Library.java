@@ -15,7 +15,6 @@ import java.util.function.Consumer;
 final class Library {
     static final ExecutorService pool = Executors.newFixedThreadPool(7);
     static final Handler main = new Handler(Looper.getMainLooper());
-    static final String[] names = new String[2], endpoints = new String[2];
     static final List<Movie> picks = new ArrayList<>();
     static SharedPreferences pref;
     static String read(InputStream stream) throws IOException {
@@ -32,14 +31,10 @@ final class Library {
         if(pref!=null) return;
         try {
             JSONArray sources=new JSONObject(read(context.getAssets().open("sources.json"))).getJSONArray("sites");
-            for(int i=0;i<2;i++) {
-                names[i]=sources.getJSONObject(i).getString("name");
-                endpoints[i]=sources.getJSONObject(i).getString("api");
-            }
             JSONArray seed=new JSONArray(read(context.getAssets().open("featured.json")));
             for(int i=0;i<seed.length();i++) picks.add(new Movie(seed.getJSONObject(i)));
             pref=context.getSharedPreferences("library",Context.MODE_PRIVATE);
-            Sources.init();
+            Sources.init(sources);
         } catch(Exception e) {throw new IllegalStateException(e);}
     }
     static final class Episode {
@@ -70,6 +65,8 @@ final class Library {
         }
         String get(String key){return data.isNull(key)?"":data.optString(key).trim();}
         String key(){return title+"|"+year;}
+        // Match an open-ended year from a series catalog without changing saved record keys.
+        String matchKey(){return title+"|"+year.replaceFirst("^([0-9]{4})\\s*[-–—]$","$1");}
         String more(){
             List<String> meta=new ArrayList<>();
             for(String s:new String[]{year,area,kind}) if(!s.isEmpty()) meta.add(s);
@@ -113,7 +110,7 @@ final class Library {
                 JSONArray a=Sources.fetch(site.api,"ac=detail&"+query).getJSONArray("list");
                 for(int i=0;i<a.length();i++){
                     Movie m=new Movie(a.getJSONObject(i).put("source",src));
-                    if(m.title.isEmpty() || m.kind.contains("伦理") || m.kind.contains("成人"))continue;
+                    if(m.title.isEmpty() || m.kind.contains("伦理") || m.kind.contains("成人") || m.kind.contains("里番") || m.kind.contains("擦边"))continue;
                     out.add(m);
                 }
                 main.post(()->cb.accept(out));
@@ -123,6 +120,5 @@ final class Library {
     }
     static String search(String title){return "wd="+Uri.encode(title)+"&pg=1";}
     static final String[] types={"动作","喜剧","科幻","国产剧","动画","悬疑","爱情","剧情","韩剧","欧美剧","综艺","动漫"};
-    static final int[][] categories={{6,7,9,13,29,24,8,11,15,16,34,38},{6,7,9,13,39,23,8,11,15,14,25,29}};
     static String category(int src,int type,int page){int id=Sources.all.get(src).types[type];return id==0?null:"t="+id+"&pg="+page;}
 }

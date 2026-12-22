@@ -112,7 +112,7 @@ struct Home: View {
                     guard let rows else {continue}
                     responded=true
                     var seen=Set<String>()
-                    results=rows.map(\.film).filter{seen.insert($0.id).inserted}
+                    results=rows.map(\.film).filter{seen.insert($0.matchID).inserted}
                     if !results.isEmpty {break}
                 }
             } else {
@@ -129,7 +129,7 @@ struct Home: View {
                         guard let films else {continue}
                         responded=true;bySite[id]=films
                         var seen=Set<String>()
-                        results=sites.flatMap{bySite[$0.id] ?? []}.filter{seen.insert($0.id).inserted}
+                        results=sites.flatMap{bySite[$0.id] ?? []}.filter{seen.insert($0.matchID).inserted}
                     }
                 }
             }

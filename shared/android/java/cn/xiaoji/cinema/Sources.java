@@ -28,21 +28,43 @@ final class Sources {
         {"国产剧","陆剧","大陆剧","内地剧","国产连续剧"},{"动画片","动画电影","动画","动漫电影"},
         {"悬疑片","悬疑","悬疑电影"},{"爱情片","爱情","爱情电影"},{"剧情片","剧情","剧情电影"},
         {"韩国剧","韩剧","韩国电视剧"},{"欧美剧","美剧","美国剧"},{"大陆综艺","国综","综艺","综艺片"},
-        {"国产动漫","国创","动漫","日本动漫","日漫"}
+        {"国产动漫","中国动漫","国创","动漫","日本动漫","日漫"}
     };
-    static void init()throws JSONException {
-        for(int i=0;i<2;i++)all.put(i,new Site(i,names[i],endpoints[i],categories[i]));
+    static final String[] genres={"action","comedy","sciFi","series","animation","mystery",
+        "romance","drama","korean","western","variety","anime"};
+    // Preserve IDs 0 and 1 and the existing custom sequence. New bundles use explicit high IDs.
+    private static final List<Integer> bundled=new ArrayList<>();
+    private static final Set<Integer> packagedIds=new HashSet<>();
+    static boolean builtIn(int id){return bundled.contains(id);}
+    static String siteKey(String api){return api.replaceFirst("/(?=\\?|$)","").toLowerCase(Locale.ROOT);}
+    static void init(JSONArray defaults)throws JSONException {
+        all.clear();bundled.clear();packagedIds.clear();
         JSONArray extra=new JSONArray(pref.getString("custom","[]"));
+        Map<String,Integer> savedIds=new HashMap<>();
         for(int i=0;i<extra.length();i++){
             JSONObject o=extra.getJSONObject(i);int id=o.getInt("id");
-            int[] ids=new int[aliases.length];
+            if(id<2)continue;
+            int[] ids=new int[genres.length];
             for(int t=0;t<ids.length;t++)ids[t]=o.getJSONArray("types").optInt(t);
-            if(id>=2)all.put(id,new Site(id,o.getString("name"),o.getString("api"),ids));
+            Site custom=new Site(id,o.getString("name"),o.getString("api"),ids);
+            all.put(id,custom);savedIds.put(siteKey(custom.api),id);
+        }
+        for(int i=0;i<defaults.length();i++){
+            JSONObject o=defaults.getJSONObject(i);
+            String api=o.getString("api");
+            int originalId=o.getInt("id");packagedIds.add(originalId);
+            int id=savedIds.getOrDefault(siteKey(api),originalId);
+            int[] types=new int[genres.length];
+            JSONObject categories=o.getJSONObject("categories");
+            for(int t=0;t<types.length;t++)types[t]=categories.getInt(genres[t]);
+            all.put(id,new Site(id,o.getString("name"),api,types));
+            bundled.add(id);
         }
     }
     static int first(){int id=pref.getInt("first",0);return all.containsKey(id)?id:0;}
     static List<Integer> order(){
-        List<Integer> list=new ArrayList<>(all.keySet());Collections.sort(list);
+        List<Integer> list=new ArrayList<>(all.keySet());list.removeAll(bundled);
+        Collections.sort(list);list.addAll(0,bundled);
         list.remove(Integer.valueOf(first()));list.add(0,first());return list;
     }
     static int next(int id){
@@ -51,12 +73,13 @@ final class Sources {
     }
     static void persistSites(){
         JSONArray a=new JSONArray();
-        try{for(int i:order())if(i>=2)a.put(all.get(i).json());}
+        // Keep the old custom record as an ID alias when its URL becomes built in.
+        try{for(int i:order())if(!packagedIds.contains(i))a.put(all.get(i).json());}
         catch(JSONException e){throw new IllegalStateException(e);}
         pref.edit().putString("custom",a.toString()).apply();
     }
     static void remove(int id){
-        if(id<2)return;
+        if(builtIn(id))return;
         if(first()==id)pref.edit().putInt("first",0).apply();
         all.remove(id);persistSites();
     }
@@ -113,8 +136,9 @@ final class Sources {
         });
     }
     static boolean addSite(Site sample){
-        for(Site old:all.values())if(old.api.replaceFirst("/(?=\\?|$)","").equalsIgnoreCase(sample.api.replaceFirst("/(?=\\?|$)","")))return false;
+        for(Site old:all.values())if(siteKey(old.api).equals(siteKey(sample.api)))return false;
         int id=pref.getInt("nextSource",2);
+        while(all.containsKey(id)||packagedIds.contains(id))id++;
         all.put(id,new Site(id,sample.name,sample.api,sample.types));
         pref.edit().putInt("nextSource",id+1).putInt("first",id).apply();
         persistSites();return true;

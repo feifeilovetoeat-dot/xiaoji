@@ -126,7 +126,7 @@ public class Watch extends Screen {
         main.postDelayed(skipping,600);
         int first=choice.lock();
         if(first>=0&&!Sources.all.containsKey(first)){choice.lock(-1);first=-1;}
-        if(first<0)first=!Sources.all.containsKey(original.source)||Sources.first()>=2?Sources.first():original.source;
+        if(first<0)first=!Sources.all.containsKey(original.source)||pref.contains("first")?Sources.first():original.source;
         load(first,getIntent().getBooleanExtra("auto",false),false);
     }
     void updateInfo(){

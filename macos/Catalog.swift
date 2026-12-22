@@ -8,6 +8,8 @@ struct Film: Codable, Identifiable {
     let title, year, kind, region, poster, code: String
     let site: Int
     var id: String { title + "|" + year }
+    var matchingYear:String {year.replacingOccurrences(of:"^([0-9]{4})\\s*[-–—]$",with:"$1",options:.regularExpression)}
+    var matchID:String {title+"|"+matchingYear}
     init?(_ obj: [String:Any], site: Int) {
         func value(_ field: String) -> String {
             if let str = obj[field] as? String { return str.trimmingCharacters(in: .whitespacesAndNewlines) }
@@ -16,7 +18,7 @@ struct Film: Codable, Identifiable {
         title = value("vod_name"); year = value("vod_year"); kind = value("type_name")
         region = value("vod_area"); poster = value("vod_pic"); code = value("vod_id")
         self.site = site
-        if title.isEmpty || code.isEmpty || kind.contains("伦理") || kind.contains("成人") { return nil }
+        if title.isEmpty || code.isEmpty || kind.contains("伦理") || kind.contains("成人") || kind.contains("里番") || kind.contains("擦边") { return nil }
     }
     var meta: String { [year,region,kind].filter { !$0.isEmpty }.joined(separator:"   ·   ") }
     var image: URL? { poster.hasPrefix("https://") ? URL(string:poster) : nil }
@@ -46,10 +48,10 @@ enum Catalog {
         return (try? Data(contentsOf:u)) ?? Data()
     }
     static let sites:[Site] = {
-        struct Seed:Decodable {let name:String;let api:URL}
+        struct Seed:Decodable {let id:Int;let name:String;let api:URL;let categories:[String:Int]}
         let entries=(try? JSONDecoder().decode([String:[Seed]].self,from:json("sources")))?["sites"] ?? []
-        let mapping=[[0,9,7,6,13,29],[0,9,7,6,13,39]]
-        return entries.enumerated().map { i,s in Site(id:i,name:s.name,api:s.api,categories:mapping[i]) }
+        let genres=["sciFi","comedy","action","series","animation"]
+        return entries.map { s in Site(id:s.id,name:s.name,api:s.api,categories:[0]+genres.map{s.categories[$0] ?? 0}) }
     }()
     static let picks: [Film] = {
         let all = (try? JSONSerialization.jsonObject(with:json("featured")) as? [[String:Any]]) ?? []
@@ -85,7 +87,7 @@ enum Catalog {
         return rows?.first { item in
             guard !item.episodes.isEmpty && item.film.title == movie.title else { return false }
             if same { return item.film.code == movie.code }
-            return item.film.year.isEmpty || movie.year.isEmpty || item.film.year == movie.year
+            return item.film.year.isEmpty || movie.year.isEmpty || item.film.matchingYear == movie.matchingYear
         }
     }
 }

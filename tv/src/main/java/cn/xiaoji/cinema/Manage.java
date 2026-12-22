@@ -50,10 +50,10 @@ public class Manage extends Screen {
             LinearLayout row=row();flex(row,single(site.name,16,W,true),38);
             boolean first=Sources.first()==id;
             add(row,button(first?"优先":"设为优先",first?0xff481820:DIM,first?0xffff6979:W,()->{pref.edit().putInt("first",id).apply();render();}),H,34);
-            if(id>=2)add(row,button("删除",0,RED,()->new AlertDialog.Builder(this).setMessage("删除「"+site.name+"」？")
+            if(!Sources.builtIn(id))add(row,button("删除",0,RED,()->new AlertDialog.Builder(this).setMessage("删除「"+site.name+"」？")
                     .setNegativeButton("取消",null).setPositiveButton("删除",(d,i)->{Sources.remove(id);render();}).show()),H,36);
             add(item,row,W,H);
-            TextView address=single((id<2?"内置  ·  ":"自定义  ·  ")+android.net.Uri.parse(site.api).getHost(),13,MUTE,false);
+            TextView address=single((Sources.builtIn(id)?"内置  ·  ":"自定义  ·  ")+android.net.Uri.parse(site.api).getHost(),13,MUTE,false);
             add(item,address,W,36);
             focusButton(address,0,MUTE);click(address,()->{name.setText(site.name);url.setText(site.api);name.requestFocus();});
             add(body,item,W,H);gap(body,10);

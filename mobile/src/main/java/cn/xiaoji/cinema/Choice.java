@@ -31,7 +31,7 @@ final class Choice {
         cancellations.clear();
     }
     static boolean same(Movie m,Movie other){
-        return m.title.equals(other.title)&&(m.year.isEmpty()||other.year.isEmpty()||m.year.equals(other.year));
+        return m.title.equals(other.title)&&(m.year.isEmpty()||other.year.isEmpty()||m.matchKey().equals(other.matchKey()));
     }
     void find(int id,Consumer<Movie> done){
         Movie hit=w.copies.get(id);

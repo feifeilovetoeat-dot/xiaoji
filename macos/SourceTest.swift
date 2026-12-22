@@ -9,7 +9,16 @@ import AVKit
             precondition((try? SourceInput.parse(url)) == nil)
         }
         let imported=try SourceInput.read(Catalog.json("sources"))
-        precondition(imported.count==2)
+        precondition(imported.count==4)
+        precondition(lib.sources.ordered.map{$0.id} == [0,1,1000000,1000001])
+        let legacy=try JSONSerialization.data(withJSONObject:[
+            "saved":[["id":2,"name":"old","api":"https://www.mdzyapi.com/api.php/provide/vod","categories":[Int]()]],
+            "nextID":3,"preferred":2])
+        var migrated=try JSONDecoder().decode(SourceList.self,from:legacy)
+        migrated.remove(2)
+        precondition(migrated.ordered.count==4 && migrated.ordered[0].id==2
+            && !migrated.ordered[0].custom && migrated.ordered[0].categories[1]==13)
+        print("PASS upgrade and defaults")
         let original=imported[0].api.absoluteString
         let duplicate=try SourceInput.parse(original+"/?ac=list&pg=9")
         do {try lib.sources.add(duplicate,first:true);fatalError("duplicate")} catch is SourceError {}
@@ -40,12 +49,26 @@ import AVKit
         restored.toggle(first)
         restored.sources.remove(new.id)
         let cleaned=Library(prefs)
-        precondition(cleaned.sources.ordered.count==2 && cleaned.sources.preferred==0)
+        precondition(cleaned.sources.ordered.count==4 && cleaned.sources.preferred==0)
         precondition(cleaned.liked(first) && cleaned.record(first) != nil && Playback(first,cleaned).site==0)
         try cleaned.sources.add(result,first:false)
         precondition(cleaned.sources.ordered.last?.id==3)
         cleaned.sources.prioritize(3)
         precondition(Library(prefs).sources.preferred==3)
+        for source in Catalog.sites.dropFirst(2) {
+            let rows=try await Catalog.query(source,["wd":"山海情"])
+            guard let film=rows.first(where:{$0.film.matchID=="山海情|2021"})?.film else {exit(5)}
+            let player=Playback(film,cleaned)
+            player.av.isMuted=true
+            player.connect(source.id)
+            for _ in 0..<72 {
+                try await Task.sleep(nanoseconds:350_000_000)
+                if player.av.currentTime().seconds>0.4 {break}
+            }
+            print("playing",source.name,player.site,player.entries.count,player.av.currentTime().seconds,player.av.currentItem?.presentationSize ?? .zero)
+            guard player.site==source.id,player.av.currentTime().seconds>0.4 else {exit(6)}
+            player.close()
+        }
         print("PASS")
     }
 }

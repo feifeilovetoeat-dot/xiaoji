@@ -5,7 +5,7 @@ struct Site: Codable,Identifiable,Equatable {
     var name:String
     let api:URL
     let categories:[Int]
-    var custom:Bool {id >= 2}
+    var custom:Bool {!Catalog.sites.contains{$0.key==key}}
     var host:String {api.host ?? name}
     var key:String {
         var c=URLComponents(url:api,resolvingAgainstBaseURL:false)!
@@ -26,7 +26,12 @@ struct SourceList: Codable,Equatable {
     private(set) var preferred=0
     private var nextID=2
     var ordered:[Site] {
-        let all=Catalog.sites+saved
+        // Existing preferences and playback records use the original ID of an imported URL.
+        let defaults=Catalog.sites.map { site -> Site in
+            guard let prior=saved.first(where:{$0.key==site.key}) else {return site}
+            return Site(id:prior.id,name:site.name,api:site.api,categories:site.categories)
+        }
+        let all=defaults+saved.filter{$0.custom}
         return all.filter{$0.id==preferred}+all.filter{$0.id != preferred}
     }
     func site(_ id:Int) -> Site? {ordered.first{$0.id==id}}
@@ -37,6 +42,7 @@ struct SourceList: Codable,Equatable {
     }
     mutating func add(_ candidate:Site,first:Bool) throws {
         try validate(candidate)
+        while site(nextID) != nil || Catalog.sites.contains(where:{$0.id==nextID}) {nextID+=1}
         let new=Site(id:nextID,name:candidate.name,api:candidate.api,categories:candidate.categories)
         saved.append(new)
         if first {preferred=nextID}
@@ -46,7 +52,7 @@ struct SourceList: Codable,Equatable {
         if site(id) != nil {preferred=id}
     }
     mutating func remove(_ id:Int) {
-        guard id>=2 else {return}
+        guard site(id)?.custom==true else {return}
         saved.removeAll{$0.id==id}
         if preferred==id {preferred=0}
     }

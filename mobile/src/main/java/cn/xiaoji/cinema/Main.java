@@ -214,7 +214,7 @@ public class Main extends Screen {
         LinearLayout item=col();ImageView pic=new ImageView(this);pic.setBackground(rounded(DIM,7));pic.setClipToOutline(true);
         picture(pic,m.pic);add(item,pic,W,(int)(w*1.46));
         add(item,single(m.title,14,0xffefefef,true),W,29);
-        Map<Integer,Movie> options=matches.get(m.key());
+        Map<Integer,Movie> options=matches.get(m.matchKey());
         if(input!=null && options!=null){
             add(item,single((m.year.isEmpty()?"":m.year+"  ·  ")+options.size()+" 个片源",12,MUTE,false),W,19);
             click(item,()->{
@@ -292,8 +292,8 @@ public class Main extends Screen {
                     pending[1]++;
                     for(Movie m:rows){
                         if(m.episodes.isEmpty())continue;
-                        matches.computeIfAbsent(m.key(),k->new LinkedHashMap<>()).put(m.source,m);
-                        if(m.source==first||!found.containsKey(m.key()))found.put(m.key(),m);
+                        matches.computeIfAbsent(m.matchKey(),k->new LinkedHashMap<>()).put(m.source,m);
+                        if(m.source==first||!found.containsKey(m.matchKey()))found.put(m.matchKey(),m);
                     }
                 }
                 if(--pending[0]>0&&found.isEmpty())return;
@@ -326,6 +326,6 @@ public class Main extends Screen {
                 e.apply();render();}).show()),H,42);
         add(body,bar,W,H);
         grid(body,items,"看过的影片会显示在这里");
-        message(body,"XIAOJI TV   ·   0.3.1");
+        message(body,"XIAOJI TV   ·   0.3.2");
     }
 }

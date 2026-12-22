@@ -125,7 +125,7 @@ public class Watch extends Screen {
             Movie best=null;
             if(rows!=null)for(Movie m:rows){
                 if(!m.episodes.isEmpty()&&(found!=null?m.id.equals(found.id):m.title.equals(original.title))){
-                    if(best==null||m.year.equals(original.year))best=m;
+                    if(best==null||m.matchKey().equals(original.matchKey()))best=m;
                 }
             }
             if(best==null){fallback(rows==null?"连接超时，请检查网络或更换片源":"未找到可播放的同名影片");return;}

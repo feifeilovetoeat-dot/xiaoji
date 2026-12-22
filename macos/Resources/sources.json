@@ -7,7 +7,22 @@
       "api": "https://360zy.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
-      "changeable": 1
+      "changeable": 1,
+      "id": 0,
+      "categories": {
+        "action": 6,
+        "comedy": 7,
+        "sciFi": 9,
+        "series": 13,
+        "animation": 29,
+        "mystery": 24,
+        "romance": 8,
+        "drama": 11,
+        "korean": 15,
+        "western": 16,
+        "variety": 34,
+        "anime": 38
+      }
     },
     {
       "key": "muji",
@@ -16,7 +31,70 @@
       "api": "https://mujiziyuan00.com/api.php/provide/vod",
       "searchable": 1,
       "quickSearch": 1,
-      "changeable": 1
+      "changeable": 1,
+      "id": 1,
+      "categories": {
+        "action": 6,
+        "comedy": 7,
+        "sciFi": 9,
+        "series": 13,
+        "animation": 39,
+        "mystery": 23,
+        "romance": 8,
+        "drama": 11,
+        "korean": 15,
+        "western": 14,
+        "variety": 25,
+        "anime": 29
+      }
+    },
+    {
+      "key": "modu",
+      "name": "魔都资源",
+      "type": 1,
+      "api": "https://www.mdzyapi.com/api.php/provide/vod/",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "id": 1000000,
+      "categories": {
+        "action": 10,
+        "comedy": 11,
+        "sciFi": 13,
+        "series": 26,
+        "animation": 5,
+        "mystery": 21,
+        "romance": 12,
+        "drama": 15,
+        "korean": 28,
+        "western": 29,
+        "variety": 34,
+        "anime": 1
+      }
+    },
+    {
+      "key": "jinying",
+      "name": "金鹰资源",
+      "type": 1,
+      "api": "https://jyzyapi.com/provide/vod/from/jinyingm3u8/at/json",
+      "searchable": 1,
+      "quickSearch": 1,
+      "changeable": 1,
+      "id": 1000001,
+      "categories": {
+        "action": 9,
+        "comedy": 11,
+        "sciFi": 12,
+        "series": 20,
+        "animation": 23,
+        "mystery": 0,
+        "romance": 10,
+        "drama": 14,
+        "korean": 5,
+        "western": 3,
+        "variety": 36,
+        "anime": 24
+      }
     }
   ]
 }

@@ -370,8 +370,8 @@ public class Main extends Screen {
                 if(rows!=null){
                     pending[1]++;
                     for(Movie m:rows){
-                        Movie old=hits.get(m.key());
-                        if(old==null||order.indexOf(m.source)<order.indexOf(old.source))hits.put(m.key(),m);
+                        Movie old=hits.get(m.matchKey());
+                        if(old==null||order.indexOf(m.source)<order.indexOf(old.source))hits.put(m.matchKey(),m);
                     }
                 }
                 if(--pending[0]!=0)return;

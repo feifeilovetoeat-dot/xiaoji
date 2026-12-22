@@ -20,4 +20,4 @@ done
 lipo -create build/arm64 build/x86_64 -output "$out/MacOS/Xiaoji"
 codesign -f -s - --timestamp=none "$app"
 codesign --verify --strict --all-architectures "$app"
-ditto -c -k --keepParent "$app" "build/Xiaoji-Mac-1.1.0.zip"
+ditto -c -k --keepParent "$app" "build/Xiaoji-Mac-1.1.1.zip"
