@@ -79,7 +79,13 @@ public class Watch extends Screen {
         });
         main.postDelayed(periodically,5000);main.post(tick);
         int first=Sources.first();
-        load(!Sources.all.containsKey(original.source)||first>=2?first:original.source,false);
+        int preferred=pref.contains("first")||!Sources.all.containsKey(original.source)?first:original.source;
+        // Keep episode timing on the same cut unless the viewer changed the default.
+        if(pref.getInt("priority:"+original.key(),-1)==first){
+            int last=pref.getInt("stream:"+original.key(),-1);
+            if(Sources.all.containsKey(last))preferred=last;
+        }
+        load(preferred,false);
     }
     void buildControls(){
         hud=col();hud.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
@@ -233,6 +239,7 @@ public class Watch extends Screen {
         long t=player.getCurrentPosition(),d=player.getDuration();
         if(d>0&&d-t<3500)t=0;
         pref.edit().putLong("time:"+original.key()+idx,t).putInt("ep:"+original.key(),idx)
+            .putInt("stream:"+original.key(),current.source).putInt("priority:"+original.key(),Sources.first())
             .putInt("progress:"+original.key(),d>0?(int)(t*100/d):0).apply();
     }
     @Override void back(){if(buttons.getVisibility()==View.VISIBLE&&!failed)controls(false);else finish();}

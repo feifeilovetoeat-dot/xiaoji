@@ -86,7 +86,7 @@ public class Main extends Screen {
         for(int i=0;i<tabs.length;i++){
             final int n=i;
             if(n==6)flex(nav,new Space(this),1);
-            TextView v=button(tabs[i],i>=6?0xde27272e:0,i==tab||i>=6?W:0xffdedee3,()->open(n));menu[i]=v;
+            TextView v=button(tabs[i],i>=6?0xac23232b:0,i==tab||i>=6?W:0xffdedee3,()->open(n));menu[i]=v;
             v.setTextSize(0,dp(18));pad(v,7,0);
             if(i==tab){
                 StateListDrawable bg=new StateListDrawable();
@@ -123,7 +123,7 @@ public class Main extends Screen {
     }
     void home(){
         hero=new FrameLayout(this);layer(root,hero,W,398,Gravity.TOP,0,0);
-        poster=new ImageView(this);poster.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        poster=new ImageView(this);poster.setScaleType(ImageView.ScaleType.FIT_XY);
         layer(hero,poster,819,W,Gravity.RIGHT,0,0);
         View shade=new View(this);shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                 new int[]{BG,BG,BG,0xe0080809,0x60080809,0x13080809,0x15080809}));

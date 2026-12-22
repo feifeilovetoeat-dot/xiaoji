@@ -6,7 +6,7 @@
 
 | 平台 | 下载 | 操作说明 |
 | --- | --- | --- |
-| Android 电视 / 盒子，7.0 起 | [Xiaoji-TV-1.0.0.apk](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/tv-v1.0.0) | [遥控器、野草助手安装](tv/) |
+| Android 电视 / 盒子，7.0 起 | [Xiaoji-TV-1.0.0.apk](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/tv-v1.0.0-r2) | [遥控器、野草助手安装](tv/) |
 | Android 手机，8.0 起 | [Xiaoji-Mobile-0.2.0.apk](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/mobile-v0.2.0) | [触控操作、添加片源](mobile/) |
 | 网页 | 尚未发布 | [预留目录](web/) |
 
