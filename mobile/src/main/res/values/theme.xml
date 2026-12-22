@@ -7,4 +7,5 @@
     <item name="android:navigationBarColor">#080809</item>
     <item name="android:windowLightStatusBar">false</item>
 </style>
+<string name="downloads">小集离线缓存</string>
 </resources>
