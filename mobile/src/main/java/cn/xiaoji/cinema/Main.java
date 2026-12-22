@@ -326,6 +326,6 @@ public class Main extends Screen {
                 e.apply();render();}).show()),H,42);
         add(body,bar,W,H);
         grid(body,items,"看过的影片会显示在这里");
-        message(body,"XIAOJI TV   ·   0.3.0");
+        message(body,"XIAOJI TV   ·   0.3.1");
     }
 }
