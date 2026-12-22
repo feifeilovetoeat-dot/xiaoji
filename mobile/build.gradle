@@ -1,10 +1,33 @@
 plugins { id 'com.android.application' }
 apply from: rootProject.file('shared/android/app.gradle')
 android {
+    buildFeatures.buildConfig = true
+    testOptions.unitTests.includeAndroidResources = true
     defaultConfig {
         applicationId "cn.xiaoji.cinema"
+        manifestPlaceholders = [appLabel:"小集影视"]
         minSdk 26
-        versionCode 5
-        versionName '0.3.2'
+        versionCode 7
+        versionName '0.3.3'
+    }
+    buildTypes {
+        edge {
+            initWith release
+            applicationIdSuffix ".edge"
+            versionNameSuffix "-edge.2"
+            manifestPlaceholders = [appLabel:"小集延伸测试"]
+            matchingFallbacks = ['release']
+        }
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.robolectric:robolectric:4.16.1'
+}
+
+androidComponents {
+    beforeVariants(selector().all()) { variant ->
+        variant.hostTests.get(com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE).enable = true
     }
 }

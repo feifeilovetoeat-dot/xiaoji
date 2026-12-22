@@ -42,6 +42,8 @@ public class Watch extends Screen {
     int selectedSource;
     ExoPlayer player;
     PlayerView video;
+    SideFill fill;
+    TextView fillButton;
     FrameLayout frame;
     LinearLayout page,info;
     ScrollView scroll;
@@ -53,7 +55,8 @@ public class Watch extends Screen {
     @Override protected void onCreate(Bundle b){
         super.onCreate(b);
         download=getIntent().getParcelableExtra("cached");
-        offline=download!=null;
+        boolean demo=BuildConfig.BUILD_TYPE.equals("edge")&&getIntent().getBooleanExtra("edgeDemo",false);
+        offline=demo||download!=null;
         if(!offline){
             try{
                 original=new Movie(new JSONObject(getIntent().getStringExtra("movie")));
@@ -68,6 +71,10 @@ public class Watch extends Screen {
         }
         page=col();add(root,page,W,W);
         video=new PlayerView(this);video.setShowBuffering(PlayerView.SHOW_BUFFERING_ALWAYS);
+        video.setControllerAutoShow(false);
+        video.setControllerShowTimeoutMs(3000);
+        video.setControllerHideOnTouch(true);
+        fill=new SideFill(video);
         frame=new FrameLayout(this);frame.setBackgroundColor(0xff000000);
         add(frame,video,W,W);add(page,frame,W,width()*9/16);
         state=text("",14,W,true);pad(state,13,9);state.setBackground(rounded(0xca202025,10));state.setGravity(Gravity.CENTER);
@@ -83,15 +90,20 @@ public class Watch extends Screen {
             layer(frame,castButton,40,40,Gravity.RIGHT|Gravity.TOP,53,7);
         }
         ExoPlayer.Builder builder=new ExoPlayer.Builder(this);
-        if(offline)builder.setMediaSourceFactory(Offline.local(this));
+        fillButton=button("",0xaa15151a,W,this::toggleFill);
+        layer(frame,fillButton,H,36,Gravity.TOP|Gravity.CENTER_HORIZONTAL,0,9);
+        video.setControllerVisibilityListener((PlayerView.ControllerVisibilityListener)visibility->updateControls());
+        updateControls();
+        if(download!=null)builder.setMediaSourceFactory(Offline.local(this));
         player=builder.build();
         touch=new Touch(this);
         player.setAudioAttributes(androidx.media3.common.AudioAttributes.DEFAULT,true);
         player.setHandleAudioBecomingNoisy(true);
         video.setPlayer(player);
         player.addListener(new Player.Listener(){
-            public void onIsPlayingChanged(boolean playing){video.setKeepScreenOn(playing);if(primary!=null)primary.setText(playing?"Ⅱ  暂停":"▶  播放");}
+            public void onIsPlayingChanged(boolean playing){fill.setPlaying(playing);video.setKeepScreenOn(playing);if(primary!=null)primary.setText(playing?"Ⅱ  暂停":"▶  播放");}
             public void onRenderedFirstFrame(){
+                fill.firstFrame();
                 if(!started){
                     started=true;state.setVisibility(View.GONE);
                     if(!offline){choice.record(current.source,-1);choice.failures.clear();save("recent",original,true);persist();}
@@ -112,6 +124,7 @@ public class Watch extends Screen {
                 }
             }
             public void onPlayerError(PlaybackException e){
+                fill.reset();
                 if(offline){error("缓存不完整，请重新缓存");return;}
                 if(started){choice.record(selectedSource,1);error("播放中断，点此重试");}
                 else fallback("播放失败",player.getPlayWhenReady());
@@ -119,9 +132,16 @@ public class Watch extends Screen {
         });
         main.postDelayed(periodically,5000);
         if(offline){
-            ready=true;player.setMediaItem(download.toMediaItem());player.prepare();player.play();
-            add(info,text(getIntent().getStringExtra("label"),18,W,true),W,66);
-            technical=text("正在读取缓存…",13,MUTE,false);add(info,technical,W,H);tools();return;
+            ready=true;
+            if(demo){
+                player.setRepeatMode(Player.REPEAT_MODE_ONE);
+                player.setMediaItem(MediaItem.fromUri("asset:///edge-preview.mp4"));
+            }else player.setMediaItem(download.toMediaItem());
+            player.prepare();player.play();
+            add(info,text(demo?"画面延伸  ·  循环试播":getIntent().getStringExtra("label"),18,W,true),W,66);
+            technical=text("正在读取视频…",13,MUTE,false);add(info,technical,W,H);tools();
+            if(demo)video.post(()->{if(!gone()&&!full)fullscreen();});
+            return;
         }
         main.postDelayed(skipping,600);
         int first=choice.lock();
@@ -154,6 +174,7 @@ public class Watch extends Screen {
         if(gone())return;
         selectedSource=src;
         if(started) {persist();startAt=player.getCurrentPosition();}
+        fill.reset();
         started=false;failed=false;player.stop();player.clearMediaItems();video.hideController();
         state.setText(fallback?"正在切换备用片源…":"正在加载…");state.setVisibility(View.VISIBLE);
         int token=++serial;ready=false;
@@ -170,9 +191,10 @@ public class Watch extends Screen {
         if(i!=idx){choice.stop();choice.inspected=-1;choice.failures.clear();}
         serial++;ending=false;pendingIntro=true;ready=true;idx=i;started=false;failed=false;startAt=at;
         state.setVisibility(View.GONE);
+        fill.reset();
         player.setMediaItem(MediaInfo.item(current.episodes.get(i)),at);
         player.setPlayWhenReady(auto);player.prepare();
-        if(!auto)video.showController();else video.hideController();
+        video.hideController();
         draw(current.source);
     }
     void draw(int selected){
@@ -272,12 +294,34 @@ public class Watch extends Screen {
         inPip=pip;
         if(video==null)return;
         video.setUseController(!pip);
-        for(View v:new View[]{backButton,expand,castButton})if(v!=null)v.setVisibility(pip?View.GONE:View.VISIBLE);
+        video.hideController();
         scroll.setVisibility(pip||full?View.GONE:View.VISIBLE);
         frame.getLayoutParams().height=pip||full?W:dp(config.smallestScreenWidthDp*9/16);frame.requestLayout();
         refreshPlayerInsets();
     }
+    boolean fillEnabled(){return pref.getBoolean("sideFill",true);}
+    void toggleFill(){
+        pref.edit().putBoolean("sideFill",!fillEnabled()).apply();
+        updateFill();
+        if(!full)toast(fillEnabled()?"已开启全屏画面延伸":"已关闭全屏画面延伸");
+    }
+    void updateControls(){
+        boolean visible=!inPip&&video.isControllerFullyVisible();
+        int state=visible?View.VISIBLE:View.GONE;
+        backButton.setVisibility(state);
+        expand.setVisibility(state);
+        if(castButton!=null)castButton.setVisibility(state);
+        if(fillButton!=null){
+            fillButton.setText(fillEnabled()?"延伸 · 开":"延伸 · 关");
+            fillButton.setVisibility(visible&&full?View.VISIBLE:View.GONE);
+        }
+    }
+    void updateFill(){
+        fill.setActive(full&&!inPip&&showing&&fillEnabled());
+        updateControls();
+    }
     void refreshPlayerInsets(){
+        updateFill();
         // Rotation reuses this activity. Drop portrait padding before the next layout.
         if(!insets())root.setPadding(0,0,0,0);
         root.requestApplyInsets();
@@ -292,6 +336,7 @@ public class Watch extends Screen {
     }
     void fullscreen(){
         full=!full;
+        video.hideController();
         refreshPlayerInsets();
         scroll.setVisibility(full?View.GONE:View.VISIBLE);
         frame.getLayoutParams().height=full?W:dp(getResources().getConfiguration().smallestScreenWidthDp*9/16);frame.requestLayout();
@@ -303,7 +348,12 @@ public class Watch extends Screen {
         }else getWindow().getDecorView().setSystemUiVisibility(full?5894:1792);
     }
     @Override void back(){if(full)fullscreen();else finish();}
+    @Override protected void onResume(){
+        super.onResume();
+        if(fill!=null)updateFill();
+    }
     @Override protected void onPause(){
+        if(fill!=null)fill.setActive(false);
         if(touch!=null)touch.reset();
         if(player!=null){persist();if(!inPip&&!isInPictureInPictureMode())player.pause();}
         super.onPause();
@@ -311,6 +361,7 @@ public class Watch extends Screen {
     @Override protected void onStop(){if(player!=null)player.pause();super.onStop();}
     @Override protected void onDestroy(){
         serial++;choice.stop();cast.cancel();main.removeCallbacks(skipping);main.removeCallbacks(periodically);
+        if(fill!=null)fill.release();
         if(player!=null){video.setPlayer(null);player.release();player=null;}
         super.onDestroy();
     }

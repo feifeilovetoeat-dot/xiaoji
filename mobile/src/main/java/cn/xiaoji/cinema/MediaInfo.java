@@ -71,8 +71,11 @@ final class MediaInfo {
         return timeout;
     }
     static void menu(Watch w){
-        new AlertDialog.Builder(w).setTitle("画质与语言").setItems(new String[]{"画质","音轨","字幕"},(d,n)->
-            choose(w,new int[]{C.TRACK_TYPE_VIDEO,C.TRACK_TYPE_AUDIO,C.TRACK_TYPE_TEXT}[n])).show();
+        String fill="全屏画面延伸　·　"+(w.fillEnabled()?"已开启":"已关闭");
+        new AlertDialog.Builder(w).setTitle("画质与语言").setItems(new String[]{"画质","音轨","字幕",fill},(d,n)->{
+            if(n==3){w.toggleFill();return;}
+            choose(w,new int[]{C.TRACK_TYPE_VIDEO,C.TRACK_TYPE_AUDIO,C.TRACK_TYPE_TEXT}[n]);
+        }).show();
     }
     static void choose(Watch w,int type){
         boolean text=type==C.TRACK_TYPE_TEXT;

@@ -310,6 +310,12 @@ public class Main extends Screen {
         heading("我的");
         LinearLayout profile=row();pad(profile,16,14);add(profile,cat(),68,68);gap(profile,13);
         LinearLayout word=col();add(word,text("小集影视",21,W,true),H,33);add(word,text("陪你再看一集。",14,MUTE,false),H,26);add(profile,word,H,H);add(body,profile,W,H);
+        if(BuildConfig.BUILD_TYPE.equals("edge")){
+            LinearLayout sample=row();pad(sample,16,6);
+            add(sample,button("▶  试播画面延伸  ·  离线",RED,W,()->
+                startActivity(new Intent(this,Watch.class).putExtra("edgeDemo",true))),W,46);
+            add(body,sample,W,H);
+        }
         LinearLayout choices=row();pad(choices,16,12);
         flex(choices,single("优先  ·  "+Sources.all.get(Sources.first()).name,15,W,true),46);
         add(choices,button("管理片源",RED,W,()->startActivity(new Intent(this,Manage.class))),H,42);
@@ -326,6 +332,6 @@ public class Main extends Screen {
                 e.apply();render();}).show()),H,42);
         add(body,bar,W,H);
         grid(body,items,"看过的影片会显示在这里");
-        message(body,"XIAOJI TV   ·   0.3.2");
+        message(body,"XIAOJI TV   ·   "+BuildConfig.VERSION_NAME);
     }
 }
