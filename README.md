@@ -2,12 +2,12 @@
 
 # 小集影视
 
-Mac、手机和电视分别发布。请登录有仓库访问权限的 GitHub 账号，在对应版本的 **Assets** 中选择 Mac 应用 ZIP 或 Android APK。
+Mac、手机和电视分别发布。打开对应版本，在 **Assets** 中下载 Mac 应用 ZIP 或 Android APK。
 
 | 平台 | 下载 | 操作说明 |
 | --- | --- | --- |
 | Android 电视 / 盒子，7.0 起 | [Xiaoji-TV-1.0.2.apk](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/tv-v1.0.2) | [遥控器、野草助手安装](tv/) |
-| Android 手机，8.0 起 | [Xiaoji-Mobile-0.3.3.apk](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/mobile-v0.3.3) | [触控操作、添加片源](mobile/) |
+| Android 手机，8.0 起 | [Xiaoji-Mobile-0.5.0.apk](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/mobile-v0.5.0) | [触控操作、添加片源](mobile/) |
 | macOS 13 起，Apple 芯片 / Intel | [Xiaoji-Mac-1.1.0.zip](https://github.com/feifeilovetoeat-dot/xiaoji/releases/tag/mac-v1.1.0) | [安装、添加片源和导入 JSON](macos/) |
 | 网页 | 尚未发布 | [预留目录](web/) |
 

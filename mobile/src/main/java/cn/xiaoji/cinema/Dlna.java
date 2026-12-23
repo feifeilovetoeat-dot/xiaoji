@@ -15,6 +15,7 @@ final class Dlna {
     final String name,service;
     final URI endpoint;
     final InetAddress peer;
+    Dlna mixer;
     Dlna(String n,String s,URI u,InetAddress p){name=n;service=s;endpoint=u;peer=p;}
     static String header(String s,String key){
         for(String l:s.split("\n")){
@@ -54,8 +55,7 @@ final class Dlna {
         Node n=e.getElementsByTagNameNS("*",field).item(0);
         return n==null?"":n.getTextContent().trim();
     }
-    static Dlna describe(InetAddress ip,URI address)throws Exception{
-        byte[] bytes=exchange(ip,address,null,null);
+    static Element parse(byte[] bytes)throws Exception{
         DocumentBuilderFactory factory=DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(true);
         // Reject DTDs before parsing. The resolver also rejects external entities.
@@ -63,19 +63,25 @@ final class Dlna {
         if(xml.indexOf(0)>=0||xml.contains("<!DOCTYPE")||xml.contains("<!ENTITY"))throw new IOException();
         javax.xml.parsers.DocumentBuilder parser=factory.newDocumentBuilder();
         parser.setEntityResolver((a,b)->{throw new org.xml.sax.SAXException("external entity");});
-        Element root=parser.parse(new org.xml.sax.InputSource(new StringReader(xml.replaceFirst("^\uFEFF","")))).getDocumentElement();
+        return parser.parse(new org.xml.sax.InputSource(new StringReader(xml.replaceFirst("^\uFEFF","")))).getDocumentElement();
+    }
+    static Dlna describe(InetAddress ip,URI address)throws Exception{
+        Element root=parse(exchange(ip,address,null,null));
+        Dlna device=null,volume=null;
         String base=get(root,"URLBase"),name=get(root,"friendlyName");
         NodeList list=root.getElementsByTagNameNS("*","service");
         for(int i=0;i<list.getLength();i++){
             Element e=(Element)list.item(i);
             String type=get(e,"serviceType"),control=get(e,"controlURL");
-            if(type.matches("urn:schemas-upnp-org:service:AVTransport:[0-9]+")&&!control.isEmpty()){
+            if(type.matches("urn:schemas-upnp-org:service:(AVTransport|RenderingControl):[0-9]+")&&!control.isEmpty()){
                 URI endpoint=(base.isEmpty()?address:address.resolve(base)).resolve(control);
                 check(ip,endpoint);
-                return new Dlna(name.isEmpty()?ip.getHostAddress():name,type,endpoint,ip);
+                Dlna part=new Dlna(name.isEmpty()?ip.getHostAddress():name,type,endpoint,ip);
+                if(type.contains(":AVTransport:"))device=part;else volume=part;
             }
         }
-        return null;
+        if(device!=null)device.mixer=volume;
+        return device;
     }
     static void check(InetAddress ip,URI url)throws IOException{
         if(!ip.isSiteLocalAddress()||!(ip instanceof Inet4Address)||!"http".equalsIgnoreCase(url.getScheme())||
@@ -104,7 +110,7 @@ final class Dlna {
             OutputStream out=socket.getOutputStream();out.write((header+"\r\n").getBytes(StandardCharsets.US_ASCII));out.write(payload);out.flush();
             InputStream in=new BufferedInputStream(socket.getInputStream());
             if(!line(in).matches("HTTP/1[.][01] 2[0-9][0-9].*"))throw new IOException("control failed");
-            if(body!=null)return new byte[0];
+            if(body!=null&&!action.contains("#Get"))return new byte[0];
             StringBuilder headers=new StringBuilder();
             for(String h;!(h=line(in)).isEmpty();){
                 if(headers.length()>16384)throw new IOException();
@@ -129,9 +135,30 @@ final class Dlna {
             return resp.toByteArray();
         }
     }
-    void send(String verb,String args)throws IOException{
+    byte[] send(String verb,String args)throws IOException{
         String xml="<?xml version=\"1.0\" encoding=\"utf-8\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\"><s:Body><u:"+verb+" xmlns:u=\""+service+"\"><InstanceID>0</InstanceID>"+args+"</u:"+verb+"></s:Body></s:Envelope>";
-        exchange(peer,endpoint,service+"#"+verb,xml);
+        return exchange(peer,endpoint,service+"#"+verb,xml);
+    }
+    static long millis(String stamp){
+        if(!stamp.matches("[0-9]{1,5}:[0-5][0-9]:[0-5][0-9]([.][0-9]+)?"))return -1;
+        String[] parts=stamp.split(":");
+        return Long.parseLong(parts[0])*3600000+Long.parseLong(parts[1])*60000+Math.round(Double.parseDouble(parts[2])*1000);
+    }
+    long[] position()throws Exception{
+        Element root=parse(send("GetPositionInfo",""));
+        long p=millis(get(root,"RelTime"));
+        if(p<0)throw new IOException();
+        return new long[]{p,millis(get(root,"TrackDuration"))};
+    }
+    int volume()throws Exception{
+        if(mixer==null)throw new IOException();
+        int value=Integer.parseInt(get(parse(mixer.send("GetVolume","<Channel>Master</Channel>")),"CurrentVolume"));
+        if(value<0||value>100)throw new IOException();
+        return value;
+    }
+    void volume(int level)throws IOException{
+        if(mixer==null||level<0||level>100)throw new IOException();
+        mixer.send("SetVolume","<Channel>Master</Channel><DesiredVolume>"+level+"</DesiredVolume>");
     }
     void play(String uri)throws IOException{
         if(!uri.startsWith("https://"))throw new IOException();

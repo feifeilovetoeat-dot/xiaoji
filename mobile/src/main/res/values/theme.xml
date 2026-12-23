@@ -8,4 +8,12 @@
     <item name="android:windowLightStatusBar">false</item>
 </style>
 <string name="downloads">小集离线缓存</string>
+<style name="Motion_sheet">
+    <item name="android:windowEnterAnimation">@anim/sheet_in</item>
+    <item name="android:windowExitAnimation">@anim/sheet_out</item>
+</style>
+<style name="Motion_side">
+    <item name="android:windowEnterAnimation">@anim/side_in</item>
+    <item name="android:windowExitAnimation">@anim/side_out</item>
+</style>
 </resources>
